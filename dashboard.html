@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<title>RuangKu - Sistem Pemesanan Ruangan Kampus</title>
+<style>
+:root{--bg:#f8f5fd;--card:#fff;--ink:#241f3d;--ac:#6d55c9;--soft:#e8e0fb;--line:#ddd5ee;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+header,main{max-width:960px;margin:auto;padding:14px}
+header b{font-size:1.4rem;color:var(--ac)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+nav a{color:inherit;text-decoration:none;padding:6px 14px;border-radius:20px}
+nav a.on{background:var(--soft);font-weight:700}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid .box{margin:0}
+.angka{font-size:2rem;font-weight:700}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:grid;font-size:.85rem;gap:2px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{background:var(--soft);cursor:pointer}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.hero h1{margin:0}
+.btn{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--soft);border-radius:20px;padding:8px 18px;margin:6px 0}
+.stat{background:rgba(var(--w),.14)}
+.stat i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(var(--w),.3);font-style:normal}
+.dua{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:12px;align-items:start}
+.bar{height:8px;border-radius:8px;background:var(--soft)}
+.bar div{height:100%;border-radius:8px;background:var(--ac)}
+@media(min-width:760px){
+body{display:grid;grid-template-columns:210px minmax(0,1fr)}
+header{margin:0;width:100%;min-height:100vh;background:var(--card);border-right:1px solid var(--line)}
+header span{display:block}
+nav{flex-direction:column}
+main{width:100%;max-width:1000px;padding:20px}}
+@media(max-width:900px){.dua{grid-template-columns:1fr}}
+.tag{display:inline-block;background:var(--soft);border-radius:12px;padding:1px 10px;font-size:11px;font-weight:600}
+.g{background:#cdeee3}
+.status{background:#f1ecfd;border-radius:12px;padding:10px;margin-top:40px;font-size:11px}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top b{font-size:15px}
+.kartu .tag{float:right;background:rgba(var(--w),.25)}
+.baru input{border-radius:20px}
+.hal{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.foto{width:100%;border-radius:10px;display:block;margin:8px 0}
+.ik{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat i .ik{stroke:rgb(var(--w))}
+header b .ik{width:30px;height:30px}
+</style>
+</head>
+<body>
+<header>
+  <b><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></svg> RuangKu</b><br><small class="tag g">Sistem Pemesanan Kampus</small> <span id="siapa"></span>
+  <nav id="nav"></nav>
+  <div class="status"><b>● Status Kampus</b><br>Semua gedung operasional normal: 07.00 - 21.00 WIB.<br><a href="#dashboard">Pusat Bantuan &amp; Regulasi →</a></div>
+</header>
+<main id="isi"></main>
+<script>
+const R=(id,nama,tipe,kapasitas,lokasi,fasilitas,status='tersedia')=>({id,nama,tipe,kapasitas,lokasi,fasilitas,status});
+const P=(id,id_ruangan,id_pengguna,tanggal,jam_mulai,jam_selesai,keperluan,status)=>({id,id_ruangan,id_pengguna,tanggal,jam_mulai,jam_selesai,keperluan,status});
+const U=(id,nama,email,peran)=>({id,nama,email,peran});
+const awal = {
+  ruangan:[R(1,'Ruang Rapat Senat','rapat',25,'Gedung Rektorat Lt.2','Proyektor, AC'),R(2,'Kelas Eksekutif 301','kelas',40,'Gedung Baru Lt.3','Whiteboard, AC'),
+    R(3,'Lab Komputer 2','kelas',35,'Gedung Sains Lt.1','35 PC, AC'),R(4,'Auditorium Mini','rapat',120,'Gedung Pascasarjana Lt.1','Panggung, Audio','dipakai')],
+  pengguna:[U(1,'Admin Kampus','admin@kampus.ac.id','admin'),U(2,'Nuha','nuha@kampus.ac.id','mahasiswa'),
+    U(3,'Dr. Hendra Pratama','hendra@kampus.ac.id','staf'),U(4,'Siti Sarah','siti@kampus.ac.id','mahasiswa')],
+  pemesanan:[P(1,1,3,'2026-12-14','09:00','11:00','Rapat fakultas','disetujui'),P(2,2,2,'2026-12-14','13:00','15:00','Rapat kerja BEM','menunggu'),
+    P(3,3,4,'2026-12-15','10:00','12:00','Workshop himpunan','menunggu'),P(4,4,2,'2026-12-16','14:30','16:00','Lomba debat','menunggu')]
+};
+let db = awal, uid = null, edit = null, cek = null;
+try { db = JSON.parse(localStorage.getItem('ruangku2')) || awal; uid = +localStorage.getItem('uid') || null } catch(e) {}
+const simpan = () => { try { localStorage.setItem('ruangku2', JSON.stringify(db)); localStorage.setItem('uid', uid || '') } catch(e) {} };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cari = (t,id) => db[t].find(x => x.id == id) || {};
+const saya = () => db.pengguna.find(x => x.id === uid);
+const admin = () => saya()?.peran === 'admin';
+const bentrok = (r,tgl,a,b,kecuali) => db.pemesanan.some(p => p.id !== kecuali && p.id_ruangan == r && p.tanggal === tgl &&
+  !['ditolak','dibatalkan'].includes(p.status) && a < p.jam_selesai && b > p.jam_mulai);
+
+function input(nama, label, nilai, tipe='text', opsi) {
+  const isi = opsi
+    ? `<select name="${nama}">${opsi.map(([v,t]) => `<option value="${esc(v)}" ${v == nilai ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+    : `<input name="${nama}" type="${tipe}" value="${esc(nilai)}" required>`;
+  return `<label>${label}${isi}</label>`;
+}
+const tombol = (aksi,id,teks) => `<button type="button" data-aksi="${aksi}" data-id="${id}">${teks}</button>`;
+const tabel = (kepala, baris) => `<div class="box scroll"><table><tr>${kepala.map(k => `<th>${k}</th>`).join('')}</tr>${
+  baris.map(b => `<tr>${b.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || '<tr><td>Belum ada data.</td></tr>'}</table></div>`;
+const formulir = (t, isi) => `<form class="box" data-tabel="${t}">${isi}<button>${edit ? 'Simpan' : 'Tambah'}</button>${edit ? tombol('batal',0,'Batal') : ''}</form>`;
+
+const halaman = {
+  dashboard: () => `<div class="top"><div><b>Selamat Datang Kembali</b><br>Kelola ruang belajar &amp; kolaborasi kampus dengan mudah</div><div><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4"/></svg> <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg> <b>Nuha</b><br>Admin Kampus</div></div>
+    <div class="box hero"><div><span class="tag">PORTAL ADMINISTRASI KAMPUS</span> • Semester Ganjil 2024/2025<h1>Halo, Nuha!</h1>Kelola pemesanan ruang rapat dan ruang kelas kampus hari ini dengan<br>mudah • <b>Senin, 24 Oktober 2024</b></div>
+      <div><a class="btn" href="#ruangan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg> Lihat Jadwal Hari Ini</a><a class="btn" style="background:#c9b3ff" href="#pemesanan">+ Pesan Ruangan Baru</a></div></div>
+    <div class="grid">${[
+      ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h10v17M14 10h6v11M2 21h20M8 8h2M8 12h2M8 16h2"/></svg>','Aktif',12,'Total Ruangan','8 Ruang Kelas • 4 Ruang Rapat','124,92,220'],
+      ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></svg>','Hari Ini',5,'Pemesanan Hari Ini','3 sesi pagi • 2 sesi siang','214,140,70'],
+      ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M9 12h6M9 16h6"/></svg>','Penting',3,'Menunggu Persetujuan','Perlu ditinjau segera','210,70,70'],
+      ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3h12v18M3 21h18M14 12h1"/></svg>','Tersedia',7,'Ruangan Tersedia','Siap digunakan saat ini','40,160,125']
+    ].map(([i,t,n,l,k,w]) => `<div class="box stat kartu" style="--w:${w}"><span class="tag">${t}</span><i>${i}</i><div class="angka">${n}</div><b>${l}</b><br>${k}</div>`).join('')}</div>
+    <div class="dua"><div class="box baru"><h3>Pemesanan Terbaru <span class="tag">4 Baru</span></h3><p>Daftar pengajuan peminjaman ruang kelas &amp; rapat kampus terkini</p>
+      <input id="q" placeholder="Cari ruangan atau pemesan..."> <a class="tag" href="#pemesanan">Lihat Semua</a>
+      <div class="scroll"><table><tr><th>RUANGAN</th><th>PEMESAN</th><th>TANGGAL</th></tr>${[
+        ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3h12v18M3 21h18M14 12h1"/></svg>','Ruang Rapat Senat','Gedung Rektorat Lt. 2','Dr. Hendra Pratama','Fakultas Ekonomi','24 Okt 2024'],
+        ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg>','Kelas Eksekutif 301','Gedung Baru Lt. 3','BEM Fakultas Teknik','Rapat Kerja Akbar','24 Okt 2024'],
+        ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11H5zM2 20h20"/></svg>','Lab Komputer 2','Gedung Sains Lt. 1','Siti Sarah','Himpunan Mahasiswa TI','25 Okt 2024'],
+        ['<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v8a8 8 0 01-16 0zM8 9h2M14 9h2M9 14q3 2 6 0"/></svg>','Auditorium Mini','Gedung Pascasarjana','Komunitas Debat Bahasa','Unit Kegiatan Mahasiswa','25 Okt 2024']
+      ].map(([i,r,g,p,u,t]) => `<tr class="br"><td>${i} <b>${r}</b><br>${g}</td><td><b>${p}</b><br>${u}</td><td>${t}</td></tr>`).join('')}</table></div>
+      <div class="hal"><span>Menampilkan 4 dari 28 pengajuan pemesanan bulan ini</span><span><span class="tag">1</span> 2 3 … 7</span></div></div>
+    <div><div class="box"><h3>Kapasitas Hari Ini <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 16v-4M12 16V8M16 16v-6"/></svg></h3>Kepadatan sesi gedung utama<p>Tingkat Penggunaan</p><div class="angka">58% Terisi <span class="tag g">Optimal</span></div><div class="bar"><div style="width:58%"></div></div>● Terpakai (7) &nbsp; ○ Bebas (5)
+      <p><b>Jadwal Sesi Selanjutnya</b></p><p><span class="tag">13:00</span> <b>Kuliah Tamu Industri</b><br>Lab Komputer Multimedia • 45 Peserta</p><p><span class="tag">14:30</span> <b>Sidang Proposal Tesis</b><br>Ruang Rapat Senat Lt. 2 • 12 Peserta</p></div>
+      <div class="box"><b>Fasilitas Paling Sering Digunakan <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 7-5.5-3-5.5 3 1-7L3 10l6-1z"/></svg></b><img class="foto" alt="Auditorium Gedung Utama" src="ruang1.jpg">Tersedia jam 16:00 WIB <a href="#pemesanan">Reservasi Cepat →</a></div></div></div>`,
+
+  ruangan: () => {
+    const e = edit ? cari('ruangan',edit) : {};
+    const daftar = db.ruangan.filter(r => !cek || (r.status === 'tersedia' && !bentrok(r.id,cek.tanggal,cek.jam_mulai,cek.jam_selesai)));
+    return `<h2>Ruangan</h2>
+      <form class="box" data-tabel="cek">${input('tanggal','Tanggal',cek?.tanggal,'date')}${input('jam_mulai','Mulai',cek?.jam_mulai,'time')}${input('jam_selesai','Selesai',cek?.jam_selesai,'time')}<button>Cek ketersediaan</button>${cek ? tombol('semua',0,'Tampilkan semua') : ''}</form>
+      ${admin() ? formulir('ruangan', input('nama','Nama',e.nama) + input('tipe','Tipe',e.tipe,'',[['rapat','rapat'],['kelas','kelas']]) +
+        input('kapasitas','Kapasitas',e.kapasitas,'number') + input('lokasi','Lokasi',e.lokasi) + input('fasilitas','Fasilitas',e.fasilitas) +
+        input('status','Status',e.status,'',[['tersedia','tersedia'],['dipakai','dipakai']])) : ''}
+      <div class="grid">${daftar.map(r => `<div class="box"><img class="foto" src="ruang${r.id}.jpg" alt="" onerror="this.remove()"><h3>${esc(r.nama)}</h3>${esc(r.tipe)}, ${esc(r.kapasitas)} orang<br>${esc(r.lokasi)}<br>${esc(r.fasilitas)}<br><b>${esc(r.status)}</b><br>${
+        admin() ? tombol('ubah',r.id,'Ubah') + ' ' + tombol('hapus-ruangan',r.id,'Hapus') : ''}</div>`).join('') || '<p>Tidak ada ruangan kosong di jam itu.</p>'}</div>`;
+  },
+
+  pemesanan: () => {
+    if (!saya()) return '<h2>Pemesanan</h2><p>Silakan <a href="#akun">login</a> dulu untuk memesan.</p>';
+    const e = edit ? cari('pemesanan',edit) : {};
+    const list = db.pemesanan.filter(p => admin() || p.id_pengguna === uid);
+    return `<h2>Pemesanan</h2>${formulir('pemesanan',
+      input('id_ruangan','Ruangan',e.id_ruangan,'',db.ruangan.map(r => [r.id,r.nama])) +
+      (admin() ? input('id_pengguna','Pemesan',e.id_pengguna || uid,'',db.pengguna.map(u => [u.id,u.nama])) : '') +
+      input('tanggal','Tanggal',e.tanggal,'date') + input('jam_mulai','Mulai',e.jam_mulai,'time') +
+      input('jam_selesai','Selesai',e.jam_selesai,'time') + input('keperluan','Keperluan',e.keperluan))}` +
+      tabel(['Ruangan','Pemesan','Jadwal','Keperluan','Status','Aksi'], list.map(p => [
+        esc(cari('ruangan',p.id_ruangan).nama), esc(cari('pengguna',p.id_pengguna).nama),
+        `${esc(p.tanggal)}<br>${esc(p.jam_mulai)}-${esc(p.jam_selesai)}`, esc(p.keperluan), esc(p.status),
+        admin() ? (p.status === 'menunggu' ? tombol('setuju',p.id,'Setujui') + tombol('tolak',p.id,'Tolak') : '') + tombol('ubah',p.id,'Ubah') + tombol('hapus-pemesanan',p.id,'Hapus')
+                : (p.status === 'menunggu' ? tombol('batalkan',p.id,'Batalkan') : '')]));
+  },
+
+  pengguna: () => {
+    if (!admin()) return '<h2>Pengguna</h2><p>Halaman ini khusus admin.</p>';
+    const e = edit ? cari('pengguna',edit) : {};
+    return `<h2>Pengguna</h2>${formulir('pengguna', input('nama','Nama',e.nama) + input('email','Email',e.email,'email') +
+      input('peran','Peran',e.peran,'',['mahasiswa','staf','admin'].map(x => [x,x])))}` +
+      tabel(['Nama','Email','Peran','Aksi'], db.pengguna.map(u => [esc(u.nama), esc(u.email), esc(u.peran),
+        tombol('ubah',u.id,'Ubah') + (u.id === uid ? '' : tombol('hapus-pengguna',u.id,'Hapus'))]));
+  },
+
+  akun: () => saya()
+    ? `<h2>Akun</h2><div class="box">${esc(saya().nama)} (${esc(saya().peran)})<br>${tombol('keluar',0,'Logout')}</div>`
+    : `<h2>Login</h2><form class="box" data-tabel="login">${input('email','Email','','email')}<button>Login</button></form>
+       <p>Akun demo admin: admin@kampus.ac.id</p>
+       <h2>Register</h2><form class="box" data-tabel="daftar">${input('nama','Nama','')}${input('email','Email','','email')}<button>Daftar</button></form>`,
+
+  profil: () => `<h2>Profil anggota Kelompok 9</h2><div class="grid">${[
+    ['Boutefhika Nuha Ziydatul Khair','2311102316'],['Nofia Dewi Fitriana','103112400255'],
+    ['Alya Maghfira Pratiwi','103112400240'],['Zaffa Azzahra','103112400212']
+  ].map(([n,i]) => `<div class="box"><h3>${n}</h3>NIM ${i}</div>`).join('')}</div><p>IF-12-04, Informatika, Universitas Telkom Purwokerto</p>`
+};
+
+const menu = {dashboard:'Dashboard',ruangan:'Ruangan',pemesanan:'Pemesanan',pengguna:'Pengguna',akun:'Login / Akun',profil:'Profil anggota'};
+const kini = () => halaman[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
+function tampil() {
+  nav.innerHTML = Object.entries(menu).map(([k,v]) => `<a href="#${k}" class="${k === kini() ? 'on' : ''}">${v}</a>`).join('');
+  siapa.textContent = saya() ? 'Halo, ' + saya().nama : '';
+  isi.innerHTML = halaman[kini()]();
+}
+
+isi.onsubmit = ev => {
+  ev.preventDefault();
+  const t = ev.target.dataset.tabel;
+  const d = Object.fromEntries(new FormData(ev.target));
+  if ((t === 'cek' || t === 'pemesanan') && d.jam_selesai <= d.jam_mulai) return alert('Jam selesai harus setelah jam mulai.');
+  if (t === 'cek') cek = d;
+  else if (t === 'login') {
+    const u = db.pengguna.find(x => x.email === d.email);
+    if (!u) return alert('Email belum terdaftar.');
+    uid = u.id; location.hash = 'dashboard';
+  } else {
+    const tb = t === 'daftar' ? 'pengguna' : t;
+    if (tb === 'pengguna' && db.pengguna.some(u => u.email === d.email && u.id !== edit)) return alert('Email sudah dipakai.');
+    if (t === 'daftar') d.peran = 'mahasiswa';
+    if (t === 'pemesanan') {
+      d.id_ruangan = +d.id_ruangan;
+      d.id_pengguna = +(d.id_pengguna || uid);
+      if (cari('ruangan',d.id_ruangan).status !== 'tersedia') return alert('Ruangan sedang dipakai.');
+      if (bentrok(d.id_ruangan,d.tanggal,d.jam_mulai,d.jam_selesai,edit)) return alert('Jadwal bentrok dengan pemesanan lain.');
+      if (!edit) d.status = 'menunggu';
+    }
+    if (edit) Object.assign(cari(tb,edit), d);
+    else db[tb].push({id: Math.max(0, ...db[tb].map(x => x.id)) + 1, ...d});
+    if (t === 'daftar') { uid = db.pengguna.at(-1).id; location.hash = 'dashboard' }
+    edit = null;
+  }
+  simpan(); tampil();
+};
+
+isi.onclick = ev => {
+  const b = ev.target.closest('[data-aksi]');
+  if (!b) return;
+  const a = b.dataset.aksi, id = +b.dataset.id;
+  if (a === 'ubah') edit = id;
+  if (a === 'batal') edit = null;
+  if (a === 'semua') cek = null;
+  if (a === 'keluar') uid = null;
+  if (a === 'setuju') cari('pemesanan',id).status = 'disetujui';
+  if (a === 'tolak') cari('pemesanan',id).status = 'ditolak';
+  if (a === 'batalkan') cari('pemesanan',id).status = 'dibatalkan';
+  if (a.startsWith('hapus-')) {
+    const t = a.slice(6);
+    if (t !== 'pemesanan' && db.pemesanan.some(p => p['id_' + t] === id)) return alert('Masih ada pemesanan yang memakai data ini.');
+    if (!confirm('Hapus data ini?')) return;
+    db[t] = db[t].filter(x => x.id !== id);
+    edit = null;
+  }
+  simpan(); tampil();
+};
+isi.oninput = e => { if (e.target.id === 'q') isi.querySelectorAll('.br').forEach(r => r.hidden = !r.textContent.toLowerCase().includes(e.target.value.toLowerCase())) };
+onhashchange = () => { edit = null; tampil() };
+tampil();
+</script>
+</body>
+</html>
